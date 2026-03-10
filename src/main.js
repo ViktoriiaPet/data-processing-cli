@@ -11,6 +11,7 @@ rl.prompt()
 
 rl.on('line', (input)=>{
     console.log(input)
+    rl.prompt()
 })
 
 /*rl.question(`Welcome to Data Processing CLI! /n You are currently in ${pathCurrent}`, (hello) => {
