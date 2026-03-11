@@ -1,8 +1,8 @@
 import { stdin, stdout } from 'process'
 import readline from 'readline'
-import os from 'os';
+import path from 'path';
 
-const pathCurrent = process.cwd();
+let pathCurrent = process.cwd();
 
 const commands = ['.exit', 'ls', 'cd', 'up', 'csv-to-json', 'json-to-csv', 'count', 'hash', 'encrypt', 'decrypt', 'log-stats', 'hash-compare'];
 
@@ -18,8 +18,6 @@ rl.on('SIGINT', () => {
 rl.prompt()
 
 rl.on('line', (input)=>{
-    console.log(input)
-
     const trimmedInput = input.trim();
 
     if (input.trim() === '.exit') {
@@ -33,12 +31,13 @@ rl.on('line', (input)=>{
 
         if (!commands.includes(command)) {
         console.log('Invalid input');
-    } else {
-        console.log(`Command: ${command}, Args: ${args.join(' ')}`);
+        rl.prompt()
+        return;
     }
-
-
-    console.log("parts:", parts, "command", command, "args", args)
+    if (command === 'up') {
+    pathCurrent = path.dirname(pathCurrent)
+}   
+    console.log(`You are currently in ${pathCurrent}`)
     rl.prompt()
 })
 
