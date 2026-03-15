@@ -1,0 +1,12 @@
+[
+{
+  "name": "Alice",
+  "age": "30",
+  "city\r": "New York\r"
+},
+{
+  "name": "Bob",
+  "age": "25",
+  "city\r": "London"
+}
+]
