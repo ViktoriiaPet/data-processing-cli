@@ -1,6 +1,8 @@
 import { stdin, stdout } from 'process'
 import readline from 'readline'
 import path from 'path';
+import fs from 'fs';
+import { csvToJson } from './commands/csvToJson.js'
 
 let pathCurrent = process.cwd();
 
@@ -17,7 +19,7 @@ rl.on('SIGINT', () => {
 
 rl.prompt()
 
-rl.on('line', (input)=>{
+rl.on('line', async (input)=>{
     const trimmedInput = input.trim();
 
     if (input.trim() === '.exit') {
@@ -37,6 +39,59 @@ rl.on('line', (input)=>{
     if (command === 'up') {
     pathCurrent = path.dirname(pathCurrent)
 }   
+    if (command === 'cd') {
+    if (!args[0]) {
+        console.log('Invalid input'); 
+    } else {
+        const targetPath = path.resolve(pathCurrent, args[0]);
+        fs.promises.stat(targetPath)
+            .then(stats => {
+                if (stats.isDirectory()) {
+                    pathCurrent = targetPath;
+                } else {
+                    console.log('Operation failed');
+                }
+                console.log(`You are currently in ${pathCurrent}`);
+                rl.prompt();
+            })
+            .catch(() => {
+                console.log('Operation failed');
+                console.log(`You are currently in ${pathCurrent}`);
+                rl.prompt();
+            });
+        return;
+    }
+}  if (command === 'ls') {
+    fs.promises.readdir(pathCurrent, { withFileTypes: true })
+        .then(entries => {
+            const folders = [];
+            const files = [];
+
+            entries.forEach(entry => {
+                if (entry.isDirectory()) {
+                    folders.push(entry.name);
+                } else if (entry.isFile()) {
+                    files.push(entry.name);
+                }
+            });
+
+            folders.sort();
+            files.sort();
+
+            folders.forEach(name => console.log(`${name}    [folder]`));
+            files.forEach(name => console.log(`${name}    [file]`));
+
+            rl.prompt();
+        })
+        .catch(() => {
+            console.log('Operation failed');
+            rl.prompt();
+        });
+    return;
+}
+if (command === 'csv-to-json') {
+    await csvToJson(pathCurrent, args)
+}
     console.log(`You are currently in ${pathCurrent}`)
     rl.prompt()
 })
